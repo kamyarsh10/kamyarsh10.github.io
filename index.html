@@ -432,13 +432,23 @@ footer a:hover{color:var(--fg)}
   .trades{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--m) * -1);padding:2px var(--m)}
   .trades::-webkit-scrollbar{display:none}
   .how-vis{max-width:640px}
+  /* phones and tablets: the title holds at the top while the reasons pass under it */
+  .why-side{z-index:2;align-self:start;padding:84px 0 22px;background:linear-gradient(var(--bg) 82%,transparent)}
+  @media (min-height:560px){.why-side{position:sticky;top:0}}
+  /* phones and tablets: the held stage shows the picture first and opens one step at a time */
+  .how.pin .how-stage{align-content:center;gap:22px;padding-top:64px}
+  .how.pin .how-vis{order:-1;width:100%;max-width:min(330px,calc((100svh - 440px)*1.25));margin:0 auto}
+  .how.pin .h2{font-size:clamp(34px,10vw,56px)}
+  .how.pin .pasos{margin-top:18px;gap:12px}
+  .how.pin .pasos li:not(.on) p{display:none}
+  @media (max-height:700px){.how.pin .how-stage{gap:14px;padding-top:60px}.how.pin .h2{font-size:32px}.how.pin .pasos{margin-top:12px;gap:8px}.how.pin .pasos li{grid-template-columns:44px minmax(0,1fr)}.how.pin .pasos li::before{width:44px;height:44px;font-size:19px}.how.pin .pasos h3{font-size:18px}.how.pin .pasos p{font-size:15px;line-height:1.4}}
 }
 /* phones and narrow tablets: the phone sits in the flow between the wordmark and the buttons */
 @media (max-width:820px){
   .hero{min-height:0;padding-top:84px}
   .mark-w{font-size:33vw}
   .mark-s{font-size:clamp(18px,5.6vw,40px)}
-  .phone{position:relative;left:auto;top:auto;transform:none;margin:48px auto 70px;width:min(56vw,260px)}
+  .phone{position:relative;left:auto;top:auto;transform:none;margin:48px auto 30px;width:min(48vw,240px)}
   .hero-foot{grid-template-columns:minmax(0,1fr);gap:22px}
   .cue{display:none}
   .hero-btns{flex-direction:column}
@@ -1135,7 +1145,11 @@ footer a:hover{color:var(--fg)}
     let pinned = false;
     const set = (i) => { vis.dataset.step = i; steps.forEach((s, j) => s.classList.toggle('on', j === i)); };
     return {
-      layout() { pinned = !reduce.matches && innerWidth > 1000 && innerHeight >= 620; sec.classList.toggle('pin', pinned); if (!pinned) set(2); },
+      layout() {
+        // phones: measure the small viewport, which stays put while the address bar hides, so the pin never flips mid-scroll
+        let h = innerHeight;
+        if (innerWidth <= 1000) { const b = document.createElement('div'); b.style.cssText = 'position:absolute;visibility:hidden;height:100svh'; document.body.append(b); h = b.offsetHeight; b.remove(); }
+        pinned = !reduce.matches && h >= (innerWidth > 1000 ? 620 : 590); sec.classList.toggle('pin', pinned); if (!pinned) set(2); },
       update() {
         if (!pinned) return;
         const r = sec.getBoundingClientRect();
@@ -1632,10 +1646,10 @@ stage(document.getElementById('hero3d'), {
   yMap: y => { const z = zone(); return z.bottom + (z.top - z.bottom) * (y + 1) / 2; },
   scale: () => clamp(zone().share / .5, .62, 1),
   items: [
-    { make: tooth, x: -.64, y: .1, s: .66, r: [.12, .42, -.14], depth: 1.3, m: { x: -.76, y: .35, s: .34 } },
-    { make: browser, x: .64, y: .2, s: .66, r: [.08, -.48, .08], depth: 1.1, m: { x: .75, y: .55, s: .2 } },
-    { make: bubble, x: .36, y: -.62, s: .44, r: [.1, -.3, .05], depth: 1.6, m: { x: .76, y: -.45, s: .27 } },
-    { make: cursor, x: -.34, y: -.55, s: .42, r: [.25, .4, -.1], depth: 1.9, m: { x: -.78, y: -.5, s: .24 } },
+    { make: tooth, x: -.64, y: .1, s: .66, r: [.12, .42, -.14], depth: 1.3, m: { x: -.66, y: .3, s: .22 } },
+    { make: browser, x: .64, y: .2, s: .66, r: [.08, -.48, .08], depth: 1.1, m: { x: .68, y: .5, s: .16 } },
+    { make: bubble, x: .36, y: -.62, s: .44, r: [.1, -.3, .05], depth: 1.6, m: { x: .68, y: -.42, s: .2 } },
+    { make: cursor, x: -.34, y: -.55, s: .42, r: [.25, .4, -.1], depth: 1.9, m: { x: -.7, y: -.48, s: .18 } },
     { make: brackets, x: -.86, y: -.72, s: .42, r: [.1, .5, .1], depth: .8 },
     { make: keycap, x: .86, y: -.68, s: .5, r: [.55, -.45, .2], depth: .7 },
   ],
@@ -1652,7 +1666,7 @@ stage(about, {
     { make: dentalMirror, x: .6, y: .36, s: .62, r: [.15, -.4, -.52], fly: 3, depth: .8, m: { x: .68, y: .42, s: .56 } },
     { make: explorer, x: .58, y: -.5, s: .56, r: [.1, .5, -.95], fly: 3, depth: 1, m: { x: .68, y: -.44, s: .54 } },
     { make: perioProbe,   x: -.7, y: -.34, s: .6, r: [.1,  -.3,  .5],  fly: 3, depth: .9, m: { x: -.68, y: -.42, s: .52 } },
-    { make: tooth,        x: -.66, y:  .62, s: .4, r: [.1,   .45, -.2], fly: 3, depth: 1.4 },
+    { make: tooth,        x: -.66, y:  .62, s: .4, r: [.1,   .45, -.2], fly: 3, depth: 1.4, m: { x: -.68, y: .44, s: .4 } },
   ],
 });
 </script>
