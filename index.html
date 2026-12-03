@@ -484,6 +484,8 @@ footer a:hover{color:var(--fg)}
   .how-chip{font-size:13px;padding:9px 12px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+/* touch screens: full-screen blend layers and pre-promoted tall images make scrolling stutter */
+@media (hover:none) and (pointer:coarse){.grain{mix-blend-mode:normal;opacity:.025}.torch{display:none}.demo .shot .strip{will-change:auto}}
 </style>
 <style id="hub3d">
 #hero3d{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
@@ -1107,7 +1109,9 @@ footer a:hover{color:var(--fg)}
       w.style.fontSize = Math.min(parseFloat(getComputedStyle(w).fontSize) * w.clientWidth / sum, innerHeight * .5).toFixed(1) + 'px';
       hero.style.setProperty('--pt', (sub.offsetTop + sub.offsetHeight + 70) + 'px');
     }
-    fit(); addEventListener('resize', fit);
+    fit();
+    let fw = innerWidth;
+    addEventListener('resize', () => { if (!fine.matches && innerWidth === fw) return; fw = innerWidth; fit(); });
     if (document.fonts) document.fonts.ready.then(fit);
     label();
     return {label, play, kick};
@@ -1252,7 +1256,9 @@ footer a:hover{color:var(--fg)}
     ticker.update(); how.update(); ink.update(); drift(); finalH.reset(); reel.count();
   }
   addEventListener('scroll', () => { if (!sq) { sq = true; requestAnimationFrame(onScroll); } }, {passive: true});
-  addEventListener('resize', () => { sky.size(); reel.layout(); how.layout(); finalH.reset(); onScroll(); });
+  // on touch, a resize that only changes the height is the address bar sliding away: redoing the layout then would jolt the scroll
+  let rw = innerWidth;
+  addEventListener('resize', (e) => { if (e.isTrusted && !fine.matches && innerWidth === rw) return; rw = innerWidth; sky.size(); reel.layout(); how.layout(); finalH.reset(); onScroll(); });
   reduce.addEventListener('change', () => { smooth.update(); reduce.matches ? sky.stop() : sky.start(); phone.play(); phone.kick(); reel.layout(); how.layout(); ticker.build(); onScroll(); });
   fine.addEventListener('change', smooth.update);
   document.addEventListener('visibilitychange', () => (document.hidden ? sky.stop() : sky.start()));
